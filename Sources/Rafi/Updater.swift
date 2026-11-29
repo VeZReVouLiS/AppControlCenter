@@ -68,12 +68,24 @@ enum Updater {
         guard let mas = tools.mas else { throw UpdateError.masMissing }
         progress(L("progress.needsAdmin"))
         let ids = items.map { String($0.1) }.joined(separator: " ")
+        // mas finds installed apps through Spotlight; make sure each one is indexed first,
+        // otherwise it reports "No installed apps with ADAM ID …".
+        for (app, _) in items { _ = await Shell.run("/usr/bin/mdimport", [app.url.path]) }
+        for _ in 0..<10 {
+            var missing = false
+            for (app, id) in items {
+                let r = await Shell.run("/usr/bin/mdls", ["-raw", "-name", "kMDItemAppStoreAdamID", app.url.path])
+                if r.out.trimmingCharacters(in: .whitespacesAndNewlines) != String(id) { missing = true }
+            }
+            if !missing { break }
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+        }
         // Run as root but tell mas who the real user is: it drops back to that user for the
         // App Store session and keeps root only for the installer step (same as `sudo mas update`).
         // `launchctl asuser` runs it inside the user's GUI session so it can reach the App Store
         // agents; a watchdog stops it if it stalls (exit 142 = SIGALRM).
         let uid = getuid()
-        let env = "SUDO_UID=\(uid) SUDO_GID=\(getgid()) SUDO_USER=\(Shell.quote(NSUserName())) HOME=\(Shell.quote(NSHomeDirectory()))"
+        let env = "SUDO_UID=\(uid) SUDO_GID=\(getgid()) SUDO_USER=\(Shell.quote(NSUserName())) HOME=\(Shell.quote(NSHomeDirectory())) MAS_NO_AUTO_INDEX=1"
         let r = await Shell.runAsAdmin("/usr/bin/pkill -x mas; /bin/launchctl asuser \(uid) /usr/bin/env \(env) /usr/bin/perl -e 'alarm 900; exec @ARGV' \(Shell.quote(mas)) update \(ids) 2>&1")
         if !r.ok {
             if r.combined.contains("-128") { throw UpdateError.commandFailed(L("error.cancelled")) }
