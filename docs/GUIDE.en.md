@@ -115,6 +115,14 @@ remember it. With **Update All** you enter it once for all of them.
 **iPhone/iPad apps:** Apple silicon Macs also run iPhone and iPad apps. Only the App Store can update
 those, so they don't appear under Updates. Right-click → **Show in App Store** to find them there.
 
+### New versions of App Control Center
+
+When a new version is published on GitHub, a bar appears at the top of the window:
+**App Control Center x.y.z is available**. Click **Install and Relaunch** and the app downloads the
+new version, checks its signature, replaces itself and reopens. The old version goes to the Trash.
+You won't need "Open Anyway" again. **What's New** shows the changes, and **Later** hides the bar
+until the next version. You can also check from Settings with **Check for App Updates**.
+
 ## 5. Settings
 
 Open them with the gear at the top right, or **⌘,**.

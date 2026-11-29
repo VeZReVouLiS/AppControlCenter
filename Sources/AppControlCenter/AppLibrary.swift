@@ -152,6 +152,7 @@ final class AppLibrary: ObservableObject {
         if isScanning { checkAfterScan = true; return }
         guard !isCheckingUpdates else { return }
         isCheckingUpdates = true
+        SelfUpdater.shared.check()
         tools = Tools.detect()
         let apps = allApps
         let tools = self.tools

@@ -8,6 +8,7 @@ final class SettingsUIState: ObservableObject {
 
 struct SettingsView: View {
     @ObservedObject var library: AppLibrary
+    @ObservedObject private var selfUpdater = SelfUpdater.shared
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage("globalHotkey") private var globalHotkey = true
@@ -99,6 +100,14 @@ struct SettingsView: View {
             HStack {
                 Text("App Control Center \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
                     .font(.caption).foregroundStyle(.secondary)
+                if let release = selfUpdater.available {
+                    Button(L("selfUpdate.installShort", release.version)) { selfUpdater.install() }
+                        .controlSize(.small)
+                } else {
+                    Button(selfUpdater.isChecking ? L("updates.checking") : L("selfUpdate.check")) { selfUpdater.check() }
+                        .controlSize(.small)
+                        .disabled(selfUpdater.isChecking)
+                }
                 Spacer()
                 Button(L("settings.done")) { dismiss() }
                     .keyboardShortcut(.defaultAction)

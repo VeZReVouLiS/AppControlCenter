@@ -22,6 +22,7 @@ struct GridSection: Identifiable {
 struct ContentView: View {
     @ObservedObject var library: AppLibrary
     @StateObject private var ui = ContentUIState()
+    @ObservedObject private var selfUpdater = SelfUpdater.shared
     @FocusState private var searchFocused: Bool
 
     @AppStorage("filter") private var filter: AppFilter = .all
@@ -33,6 +34,9 @@ struct ContentView: View {
         VStack(spacing: 0) {
             header
             Divider().opacity(0.5)
+            if selfUpdater.showBanner {
+                selfUpdateBar
+            }
             if filter == .updates, library.updateCount > 0 {
                 updatesBar
             }
@@ -145,6 +149,34 @@ struct ContentView: View {
         }
         .buttonStyle(.borderless)
         .help(help)
+    }
+
+    private var selfUpdateBar: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "sparkles").foregroundStyle(Color.accentColor)
+            switch selfUpdater.state {
+            case .running(let message):
+                ProgressView().controlSize(.small)
+                Text(message).font(.callout)
+                Spacer()
+            case .failed(let message):
+                Text(L("selfUpdate.failed")).font(.callout).foregroundStyle(.red)
+                    .help(message)
+                Spacer()
+                Button(L("selfUpdate.notes")) { selfUpdater.openReleaseNotes() }
+                Button(L("selfUpdate.retry")) { selfUpdater.install() }
+            default:
+                Text(L("selfUpdate.available", selfUpdater.available?.version ?? "")).font(.callout)
+                Spacer()
+                Button(L("selfUpdate.notes")) { selfUpdater.openReleaseNotes() }
+                Button(L("selfUpdate.later")) { selfUpdater.dismiss() }
+                Button(L("selfUpdate.install")) { selfUpdater.install() }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 8)
+        .background(Color.accentColor.opacity(0.12))
     }
 
     private var updatesBar: some View {
