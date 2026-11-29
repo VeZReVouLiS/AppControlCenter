@@ -42,7 +42,7 @@ if [ "${1:-}" = "--zip" ]; then
   mkdir -p dist
   ZIP="dist/AppControlCenter-$VERSION.zip"
   rm -f "$ZIP"
-  ditto -c -k --keepParent "$APP" "$ZIP"
+  ditto -c -k --norsrc --noextattr --keepParent "$APP" "$ZIP"
   echo "==> Release archive: $ZIP"
 fi
 
