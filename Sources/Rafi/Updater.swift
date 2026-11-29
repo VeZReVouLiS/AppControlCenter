@@ -1,0 +1,244 @@
+import AppKit
+import CryptoKit
+
+enum UpdateError: LocalizedError {
+    case masMissing
+    case brewMissing
+    case commandFailed(String)
+    case nothingChanged
+    case missingSignature
+    case badSignature
+    case unsupportedArchive(String)
+    case noAppInArchive
+    case codeSignatureInvalid
+    case developerMismatch
+    case appStillRunning
+    case installerOpened
+
+    var errorDescription: String? {
+        switch self {
+        case .masMissing: return L("error.masMissing")
+        case .brewMissing: return L("error.brewMissing")
+        case .commandFailed(let msg): return msg.isEmpty ? L("error.commandFailed") : msg
+        case .nothingChanged: return L("error.nothingChanged")
+        case .missingSignature: return L("error.missingSignature")
+        case .badSignature: return L("error.badSignature")
+        case .unsupportedArchive(let ext): return L("error.unsupportedArchive", ext)
+        case .noAppInArchive: return L("error.noAppInArchive")
+        case .codeSignatureInvalid: return L("error.codeSignatureInvalid")
+        case .developerMismatch: return L("error.developerMismatch")
+        case .appStillRunning: return L("error.appStillRunning")
+        case .installerOpened: return L("error.installerOpened")
+        }
+    }
+}
+
+enum Updater {
+    typealias Progress = (String) -> Void
+
+    static func perform(app: AppItem, update: AvailableUpdate, tools: Tools, progress: @escaping Progress) async throws {
+        switch update.source {
+        case .appStore(let trackID):
+            guard let mas = tools.mas else { throw UpdateError.masMissing }
+            progress(L("progress.appStore"))
+            var r = await Shell.run(mas, ["upgrade", String(trackID)])
+            let text = r.combined.lowercased()
+            if !r.ok, text.contains("root") || text.contains("sudo") || text.contains("privilege") {
+                progress(L("progress.needsAdmin"))
+                r = await Shell.runAsAdmin("\(Shell.quote(mas)) upgrade \(trackID)")
+            }
+            guard r.ok else { throw UpdateError.commandFailed(r.tail) }
+            try verifyChanged(app)
+
+        case .homebrew(let token):
+            guard let brew = tools.brew else { throw UpdateError.brewMissing }
+            progress(L("progress.homebrew"))
+            let r = await Shell.run(brew, ["upgrade", "--cask", "--greedy", token])
+            guard r.ok else { throw UpdateError.commandFailed(r.tail) }
+            try verifyChanged(app)
+
+        case .sparkle(let item):
+            try await SparkleInstaller.install(app: app, item: item, progress: progress)
+        }
+    }
+
+    private static func verifyChanged(_ app: AppItem) throws {
+        guard let fresh = AppScanner.makeItem(url: app.url, linkedFolderID: app.linkedFolderID) else { return }
+        if fresh.shortVersion == app.shortVersion && fresh.buildVersion == app.buildVersion {
+            throw UpdateError.nothingChanged
+        }
+    }
+}
+
+/// Installs updates for apps that use the Sparkle framework, without opening the app.
+/// Security: verifies the EdDSA signature published in the appcast (when the app ships a
+/// public key), the code signature of the new bundle, and that it comes from the same developer.
+enum SparkleInstaller {
+    static func install(app: AppItem, item: SparkleItem, progress: @escaping Updater.Progress) async throws {
+        let fm = FileManager.default
+        let work = fm.temporaryDirectory.appendingPathComponent("Rafi-\(UUID().uuidString)")
+        try fm.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: work) }
+
+        // 1. Download
+        progress(L("progress.downloading"))
+        let (tmp, response) = try await URLSession.shared.download(from: item.url)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw UpdateError.commandFailed("HTTP \(http.statusCode)")
+        }
+        var fileName = item.url.lastPathComponent
+        if fileName.isEmpty || !fileName.contains(".") {
+            fileName = response.suggestedFilename ?? "update.zip"
+        }
+        let archive = work.appendingPathComponent(fileName)
+        try fm.moveItem(at: tmp, to: archive)
+
+        // 2. EdDSA signature
+        progress(L("progress.verifying"))
+        if let key = app.sparkleEDKey {
+            guard let sig = item.edSignature else { throw UpdateError.missingSignature }
+            guard let keyData = Data(base64Encoded: key.trimmingCharacters(in: .whitespacesAndNewlines)),
+                  let sigData = Data(base64Encoded: sig.trimmingCharacters(in: .whitespacesAndNewlines)),
+                  let publicKey = try? Curve25519.Signing.PublicKey(rawRepresentation: keyData) else {
+                throw UpdateError.badSignature
+            }
+            let data = try Data(contentsOf: archive, options: .mappedIfSafe)
+            guard publicKey.isValidSignature(sigData, for: data) else { throw UpdateError.badSignature }
+        }
+
+        // 3. Extract
+        progress(L("progress.extracting"))
+        let extracted = work.appendingPathComponent("extracted")
+        try fm.createDirectory(at: extracted, withIntermediateDirectories: true)
+        let lower = fileName.lowercased()
+
+        if lower.hasSuffix(".zip") {
+            let r = await Shell.run("/usr/bin/ditto", ["-x", "-k", archive.path, extracted.path])
+            guard r.ok else { throw UpdateError.commandFailed(r.tail) }
+        } else if lower.hasSuffix(".dmg") {
+            let mount = work.appendingPathComponent("mount")
+            try fm.createDirectory(at: mount, withIntermediateDirectories: true)
+            let r = await Shell.run("/usr/bin/hdiutil", ["attach", archive.path, "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mount.path])
+            guard r.ok else { throw UpdateError.commandFailed(r.tail) }
+            var copy: Shell.Result?
+            if let found = findApp(in: mount, bundleID: app.bundleID) {
+                copy = await Shell.run("/usr/bin/ditto", [found.path, extracted.appendingPathComponent(found.lastPathComponent).path])
+            }
+            _ = await Shell.run("/usr/bin/hdiutil", ["detach", mount.path, "-force"])
+            guard let copy else { throw UpdateError.noAppInArchive }
+            guard copy.ok else { throw UpdateError.commandFailed(copy.tail) }
+        } else if lower.hasSuffix(".tar") || lower.hasSuffix(".tar.gz") || lower.hasSuffix(".tgz")
+                    || lower.hasSuffix(".tar.bz2") || lower.hasSuffix(".tbz") || lower.hasSuffix(".tar.xz") {
+            let r = await Shell.run("/usr/bin/tar", ["-xf", archive.path, "-C", extracted.path])
+            guard r.ok else { throw UpdateError.commandFailed(r.tail) }
+        } else if lower.hasSuffix(".pkg") || lower.hasSuffix(".mpkg") {
+            // Installer packages need the system Installer; hand it over.
+            let keep = fm.temporaryDirectory.appendingPathComponent(fileName)
+            try? fm.removeItem(at: keep)
+            try fm.copyItem(at: archive, to: keep)
+            await MainActor.run { _ = NSWorkspace.shared.open(keep) }
+            throw UpdateError.installerOpened
+        } else {
+            throw UpdateError.unsupportedArchive((fileName as NSString).pathExtension)
+        }
+
+        guard let newApp = findApp(in: extracted, bundleID: app.bundleID) else { throw UpdateError.noAppInArchive }
+
+        // 4. Code signature + same developer
+        progress(L("progress.verifying"))
+        let oldTeam = await teamID(of: app.url)
+        if oldTeam != nil {
+            let verify = await Shell.run("/usr/bin/codesign", ["--verify", "--deep", "--strict", newApp.path])
+            guard verify.ok else { throw UpdateError.codeSignatureInvalid }
+            let newTeam = await teamID(of: newApp)
+            guard newTeam == oldTeam else { throw UpdateError.developerMismatch }
+        }
+
+        // 5. Quit the app if it is running
+        let wasRunning = try await quitIfRunning(app)
+
+        // 6. Replace
+        progress(L("progress.installing"))
+        try await replace(app.url, with: newApp)
+
+        if wasRunning {
+            let cfg = NSWorkspace.OpenConfiguration()
+            cfg.activates = false
+            _ = try? await NSWorkspace.shared.openApplication(at: app.url, configuration: cfg)
+        }
+    }
+
+    private static func findApp(in dir: URL, bundleID: String?) -> URL? {
+        var candidates: [URL] = []
+        func walk(_ url: URL, depth: Int) {
+            guard depth <= 3, let items = try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil) else { return }
+            for item in items where item.lastPathComponent != "__MACOSX" {
+                if item.pathExtension == "app" {
+                    candidates.append(item)
+                } else if (try? item.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
+                          (try? item.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) != true {
+                    walk(item, depth: depth + 1)
+                }
+            }
+        }
+        walk(dir, depth: 0)
+        if let bid = bundleID,
+           let match = candidates.first(where: { Bundle(url: $0)?.bundleIdentifier == bid }) {
+            return match
+        }
+        return bundleID == nil && candidates.count == 1 ? candidates.first : nil
+    }
+
+    private static func teamID(of url: URL) async -> String? {
+        let r = await Shell.run("/usr/bin/codesign", ["-dv", "--verbose=2", url.path])
+        for line in r.combined.split(separator: "\n") where line.hasPrefix("TeamIdentifier=") {
+            let value = String(line.dropFirst("TeamIdentifier=".count))
+            return value == "not set" ? nil : value
+        }
+        return nil
+    }
+
+    @MainActor
+    private static func runningInstances(_ app: AppItem) -> [NSRunningApplication] {
+        NSWorkspace.shared.runningApplications.filter {
+            $0.bundleURL?.resolvingSymlinksInPath().path == app.url.resolvingSymlinksInPath().path
+        }
+    }
+
+    private static func quitIfRunning(_ app: AppItem) async throws -> Bool {
+        let running = await runningInstances(app)
+        guard !running.isEmpty else { return false }
+        await MainActor.run { running.forEach { $0.terminate() } }
+        for _ in 0..<40 {
+            try await Task.sleep(nanoseconds: 250_000_000)
+            if await runningInstances(app).isEmpty { return true }
+        }
+        throw UpdateError.appStillRunning
+    }
+
+    private static func replace(_ dest: URL, with newApp: URL) async throws {
+        let fm = FileManager.default
+        let staged = dest.deletingLastPathComponent().appendingPathComponent(".\(dest.lastPathComponent).rafi-new")
+        try? fm.removeItem(at: staged)
+
+        let copy = await Shell.run("/usr/bin/ditto", [newApp.path, staged.path])
+        if copy.ok {
+            do {
+                try fm.trashItem(at: dest, resultingItemURL: nil)
+                try fm.moveItem(at: staged, to: dest)
+                return
+            } catch {
+                if !fm.fileExists(atPath: dest.path), fm.fileExists(atPath: staged.path) {
+                    try? fm.moveItem(at: staged, to: dest)
+                    if fm.fileExists(atPath: dest.path) { return }
+                }
+                try? fm.removeItem(at: staged)
+            }
+        }
+
+        // Folder not writable by this user (e.g. root-owned app): ask for the admin password.
+        let cmd = "/bin/rm -rf \(Shell.quote(dest.path)) && /usr/bin/ditto \(Shell.quote(newApp.path)) \(Shell.quote(dest.path))"
+        let r = await Shell.runAsAdmin(cmd)
+        guard r.ok else { throw UpdateError.commandFailed(r.tail) }
+    }
+}
