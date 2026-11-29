@@ -1,92 +1,71 @@
-# Rafi
+# App Control Center
 
-Όλες σου οι εφαρμογές σε ένα πλέγμα, όπως ήταν το παλιό Launchpad, με φίλτρα,
+Όλες οι εφαρμογές του Mac σου σε ένα πλέγμα, όπως ήταν το παλιό Launchpad, με φίλτρα,
 συνδεδεμένους εξωτερικούς φακέλους/δίσκους και ενημερώσεις με ένα κλικ.
 
-*All your Mac apps in one grid, like the old Launchpad, with filters, linked
-external folders/drives and one-click updates.* — [English below](#english)
+*All your Mac apps in one grid, like the old Launchpad, with filters, linked external
+folders/drives and one-click updates.*
 
-> Το «ράφι» όπου βρίσκονται όλες οι εφαρμογές σου. Ανεπίσημο, δεν σχετίζεται με την Apple.
+📖 **Οδηγός εγκατάστασης και χρήσης:** [Ελληνικά](docs/GUIDE.el.md) · **Install & user guide:** [English](docs/GUIDE.en.md)
+
+> Ανεπίσημο εργαλείο, δεν σχετίζεται με την Apple. · Unofficial, not affiliated with Apple.
 
 ---
 
-## 🇬🇷 Τι κάνει
+## 🇬🇷 Με μια ματιά
 
-- **Όλες οι εφαρμογές**: δείχνει ό,τι υπάρχει στις `/Applications`, `/System/Applications`
-  και `~/Applications` (και σε υποφακέλους, π.χ. Βοηθήματα).
-- **Συνδεδεμένοι φάκελοι**: σύνδεσε όσους φακέλους ή εξωτερικούς δίσκους θέλεις. Οι εφαρμογές τους
-  εμφανίζονται **στο τέλος** (ή ανακατεμένες αλφαβητικά, αν το αλλάξεις στις Ρυθμίσεις). Αν ο
-  δίσκος δεν είναι συνδεδεμένος, το Rafi τον θυμάται και τον ξαναδείχνει μόλις τον συνδέσεις.
+- **Όλες οι εφαρμογές**: όσα υπάρχουν στις `/Applications`, `/System/Applications` και `~/Applications`,
+  μαζί με τους υποφακέλους (π.χ. Βοηθήματα).
+- **Συνδεδεμένοι φάκελοι**: πρόσθεσε φακέλους ή εξωτερικούς δίσκους με εφαρμογές. Εμφανίζονται
+  **στο τέλος**, και όσοι δίσκοι δεν είναι συνδεδεμένοι επανέρχονται μόλις τους συνδέσεις.
 - **Φίλτρα**: Όλες · Προεγκατεστημένες · Εγκατεστημένες · Συνδεδεμένοι φάκελοι · Ενημερώσεις.
-- **Ταξινόμηση**: Α–Ω, Ω–Α, Πρόσφατα προστεθειμένες. **Αναζήτηση** (Enter = άνοιγμα της πρώτης).
-- **Ενημερώσεις χωρίς να ανοίξεις το App Store** (βλ. παρακάτω), με μπλε σήμα σε κάθε εφαρμογή,
-  «Ενημέρωση όλων» και αριθμό στο εικονίδιο του Dock.
-- **⌥⌘A** από οπουδήποτε για εμφάνιση/απόκρυψη (απενεργοποιείται στις Ρυθμίσεις).
-- Ακολουθεί **τη γλώσσα** (Ελληνικά/Αγγλικά) και **το θέμα** (φωτεινό/σκούρο) του Mac.
+- **Ταξινόμηση** Α–Ω / Ω–Α / Πρόσφατα προστεθειμένες, και **αναζήτηση**.
+- **Ενημερώσεις χωρίς να ανοίξεις το App Store**, και για εφαρμογές από Homebrew ή από ιστότοπους δημιουργών.
+- **⌥⌘A** από οπουδήποτε. Ακολουθεί τη **γλώσσα** (Ελληνικά/Αγγλικά) και το **θέμα** του Mac.
+- macOS 13 ή νεότερο, Apple silicon και Intel.
 
-### Από πού έρχονται οι ενημερώσεις
+**Γρήγορη εγκατάσταση:** κατέβασε το `AppControlCenter-x.y.z.zip` από τα
+[Releases](../../releases/latest), σύρε την εφαρμογή στις Εφαρμογές και ακολούθησε το
+[βήμα του πρώτου ανοίγματος](docs/GUIDE.el.md#2-πρώτο-άνοιγμα).
 
-| Εφαρμογή από | Πώς βρίσκει την ενημέρωση | Πώς την εγκαθιστά |
-|---|---|---|
-| App Store (εφαρμογές Mac) | Δημόσιο iTunes Search API της Apple | Με το δωρεάν εργαλείο [`mas`](https://github.com/mas-cli/mas), χωρίς να ανοίξει το App Store (ζητά μία φορά κωδικό διαχειριστή) |
-| App Store (εφαρμογές iPhone/iPad στον Mac) | Δημόσιο iTunes Search API της Apple | Ανοίγει η σελίδα Ενημερώσεων του App Store (το mas δεν τις υποστηρίζει) |
-| Homebrew cask | `brew outdated --cask --greedy` | `brew upgrade --cask` |
-| Ιστότοπο δημιουργού (Sparkle) | Το appcast του δημιουργού | Κατεβάζει, ελέγχει την υπογραφή EdDSA και την υπογραφή κώδικα (ίδιος δημιουργός) και αντικαθιστά την εφαρμογή |
+## 🇬🇧 At a glance
 
-Το `mas` εγκαθίσταται από τις Ρυθμίσεις του Rafi με ένα κλικ (χρειάζεται [Homebrew](https://brew.sh)).
-
-### Εγκατάσταση από τον κώδικα
-
-Χρειάζεσαι μόνο τα Command Line Tools (`xcode-select --install`), όχι Xcode.
-
-```bash
-./build.sh            # φτιάχνει το Build/Rafi.app
-./build.sh --install  # και το αντιγράφει στις Εφαρμογές
-```
-
-Επειδή το build υπογράφεται ad-hoc (όχι με πληρωμένο Apple Developer ID), την πρώτη φορά
-που θα το ανοίξεις από αρχείο που κατέβηκε από το internet: **Ρυθμίσεις συστήματος → Απόρρητο και
-ασφάλεια → «Άνοιγμα ούτως ή άλλως»**.
-
-### Απόρρητο
-
-Το Rafi δεν συλλέγει τίποτα. Για τον έλεγχο ενημερώσεων στέλνει τα bundle identifiers των εφαρμογών
-του App Store στο δημόσιο API της Apple και διαβάζει τα appcast των δημιουργών. Τίποτα άλλο δεν φεύγει
-από τον υπολογιστή σου.
-
----
-
-## English
-
-**Rafi** brings back a dedicated "all apps" grid, now that macOS replaced Launchpad.
-
-- Shows everything in `/Applications`, `/System/Applications` and `~/Applications` (including subfolders).
-- **Linked folders**: add any folder or external drive; its apps appear **at the end** by default
-  (or merged alphabetically). Disconnected drives are remembered and come back when plugged in.
-- **Filters**: All · Built-in · Installed · Linked Folders · Updates. **Sort**: A–Z, Z–A, Recently Added.
-- **Updates without opening the App Store**: Mac App Store apps via [`mas`](https://github.com/mas-cli/mas)
-  (one admin password prompt; iPhone/iPad apps still open the App Store's Updates page, since mas can't update them),
-  Homebrew casks via `brew`, and Sparkle apps directly, with EdDSA plus code-signature (same developer)
-  verification before anything is replaced.
-- Global shortcut **⌥⌘A**. Follows the system **language** (English/Greek) and **appearance** (light/dark).
+- **Every app**: everything in `/Applications`, `/System/Applications` and `~/Applications`, subfolders included.
+- **Linked folders**: add folders or external drives with apps. They appear **at the end**, and
+  disconnected drives come back as soon as you plug them in.
+- **Filters**: All · Built-in · Installed · Linked Folders · Updates.
+- **Sort** A–Z / Z–A / Recently Added, plus **search**.
+- **Updates without opening the App Store**, plus Homebrew apps and apps from developer websites.
+- **⌥⌘A** from anywhere. Follows the Mac's **language** (English/Greek) and **appearance**.
 - macOS 13 or later, Apple silicon and Intel.
 
-### Build
+**Quick install:** download `AppControlCenter-x.y.z.zip` from [Releases](../../releases/latest),
+drag the app to Applications, then follow the [first-launch step](docs/GUIDE.en.md#2-first-launch).
+
+---
+
+## Για προγραμματιστές · For developers
 
 ```bash
-./build.sh            # → Build/Rafi.app (Command Line Tools are enough, no Xcode needed)
-./build.sh --install  # also copies it to /Applications
+./build.sh            # → "Build/App Control Center.app" (Command Line Tools are enough, no Xcode)
+./build.sh --install  # also installs it to /Applications and opens it
+./build.sh --zip      # also makes dist/AppControlCenter-<version>.zip for a GitHub release
 ```
 
-UI strings live in `Scripts/strings.py`; run it to regenerate `Resources/*.lproj/Localizable.strings`.
-Developer aid: `Build/Rafi.app/Contents/MacOS/Rafi --snapshot out.png` renders the window offscreen
-and prints the scan/update report.
+- Swift Package, SwiftUI + AppKit, no third-party dependencies.
+- UI strings live in `Scripts/strings.py`. Run it to regenerate `Resources/*.lproj/Localizable.strings`.
+- Developer aid: `"Build/App Control Center.app/Contents/MacOS/AppControlCenter" --snapshot out.png`
+  renders the window offscreen and prints the scan and update report.
+- Update log: `~/Library/Logs/AppControlCenter.log`.
 
-### Privacy
+## Απόρρητο · Privacy
+
+Δεν συλλέγει τίποτα. Για τον έλεγχο ενημερώσεων στέλνει τα bundle identifiers των εφαρμογών του App Store
+στο δημόσιο iTunes Search API της Apple και διαβάζει τα appcast των δημιουργών.
 
 No analytics. Update checks send App Store bundle identifiers to Apple's public iTunes Search API and
-fetch developers' Sparkle appcasts.
+fetch developers' Sparkle appcasts. Nothing else leaves your Mac.
 
-### License
+## Άδεια · License
 
-MIT. Not affiliated with Apple. "Launchpad", "App Store" and "macOS" are trademarks of Apple Inc.
+MIT, see [LICENSE](LICENSE). "Launchpad", "App Store" and "macOS" are trademarks of Apple Inc.

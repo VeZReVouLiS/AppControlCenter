@@ -31,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if UserDefaults.standard.bool(forKey: "autoCheckUpdates") {
             library.checkForUpdates()
         }
-        // Developer aid: `Rafi --snapshot out.png` renders the window offscreen and prints a report.
+        // Developer aid: `AppControlCenter --snapshot out.png` renders the window offscreen and prints a report.
         if let i = CommandLine.arguments.firstIndex(of: "--snapshot"), i + 1 < CommandLine.arguments.count {
             let out = URL(fileURLWithPath: CommandLine.arguments[i + 1])
             library.checkForUpdates()
@@ -39,8 +39,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 for _ in 0..<240 where library.isScanning || library.isCheckingUpdates {
                     try? await Task.sleep(nanoseconds: 250_000_000)
                 }
-                // RAFI_TEST_UPDATE=<path>: also install the update for that app (used to test updaters).
-                if let path = ProcessInfo.processInfo.environment["RAFI_TEST_UPDATE"],
+                // ACC_TEST_UPDATE=<path>: also install the update for that app (used to test updaters).
+                if let path = ProcessInfo.processInfo.environment["ACC_TEST_UPDATE"],
                    let app = library.allApps.first(where: { $0.url.path == path }) {
                     library.update(app)
                     try? await Task.sleep(nanoseconds: 500_000_000)
@@ -81,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false
         )
-        window.title = "Rafi"
+        window.title = "App Control Center"
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isReleasedWhenClosed = false
@@ -90,7 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.delegate = self
         window.contentView = NSHostingView(rootView: ContentView(library: library))
         window.center()
-        window.setFrameAutosaveName("RafiMainWindow")
+        window.setFrameAutosaveName("ACCMainWindow")
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -228,7 +228,7 @@ final class HotKey {
             return noErr
         }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), &handlerRef)
 
-        let id = EventHotKeyID(signature: OSType(0x5241_4649), id: 1) // 'RAFI'
+        let id = EventHotKeyID(signature: OSType(0x4143_4343), id: 1) // 'ACCC'
         RegisterEventHotKey(keyCode, modifiers, id, GetApplicationEventTarget(), 0, &hotKeyRef)
     }
 

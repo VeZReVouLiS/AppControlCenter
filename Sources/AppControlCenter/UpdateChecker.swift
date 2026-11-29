@@ -51,7 +51,7 @@ enum UpdateChecker {
     private static func lookup(query: String) async -> [LookupResponse.Item] {
         guard let url = URL(string: "https://itunes.apple.com/lookup?\(query)&country=\(countryCode)") else { return [] }
         var request = URLRequest(url: url, timeoutInterval: 20)
-        request.setValue("Mozilla/5.0 (Macintosh) Rafi", forHTTPHeaderField: "User-Agent")
+        request.setValue("Mozilla/5.0 (Macintosh) AppControlCenter", forHTTPHeaderField: "User-Agent")
         guard let (data, _) = try? await URLSession.shared.data(for: request),
               let decoded = try? JSONDecoder().decode(LookupResponse.self, from: data) else { return [] }
         return decoded.results
@@ -150,7 +150,7 @@ enum UpdateChecker {
     private static func checkSparkle(_ app: AppItem) async -> AvailableUpdate? {
         guard let feed = app.sparkleFeed, feed.scheme?.hasPrefix("http") == true else { return nil }
         var request = URLRequest(url: feed, timeoutInterval: 20)
-        request.setValue("Rafi/1.0 Sparkle/2", forHTTPHeaderField: "User-Agent")
+        request.setValue("AppControlCenter/1.0 Sparkle/2", forHTTPHeaderField: "User-Agent")
         guard let (data, _) = try? await URLSession.shared.data(for: request) else { return nil }
 
         let items = AppcastParser.parse(data)

@@ -9,7 +9,7 @@
 "error.iOSAppNeedsAppStore" = "iPhone and iPad apps can only be updated by the App Store, so its Updates page was opened.";
 "error.installerOpened" = "This update is an installer package; it was opened in Installer.";
 "error.masFallback" = "The update could not finish through mas, so the App Store Updates page was opened.";
-"error.masMissing" = "App Store updates need the free “mas” tool. Install it in Rafi’s Settings.";
+"error.masMissing" = "App Store updates need the free “mas” tool. Install it in App Control Center’s Settings.";
 "error.missingSignature" = "The download is not signed by the developer, so it was not installed.";
 "error.noAppInArchive" = "The download does not contain this app.";
 "error.nothingChanged" = "The update finished but the app version did not change. Make sure you are signed in to the App Store.";
@@ -28,7 +28,7 @@
 "linked.offline" = "Not connected — plug in the drive to see these apps.";
 "linked.onVolume" = "on %@";
 "linked.remove" = "Unlink";
-"menu.about" = "About Rafi";
+"menu.about" = "About App Control Center";
 "menu.close" = "Close Window";
 "menu.copy" = "Copy";
 "menu.copyPath" = "Copy Path";
@@ -37,12 +37,12 @@
 "menu.edit" = "Edit";
 "menu.file" = "File";
 "menu.find" = "Find";
-"menu.hide" = "Hide Rafi";
+"menu.hide" = "Hide App Control Center";
 "menu.hideOthers" = "Hide Others";
 "menu.minimize" = "Minimize";
 "menu.open" = "Open";
 "menu.paste" = "Paste";
-"menu.quit" = "Quit Rafi";
+"menu.quit" = "Quit App Control Center";
 "menu.redo" = "Redo";
 "menu.selectAll" = "Select All";
 "menu.settings" = "Settings…";
@@ -69,7 +69,7 @@
 "settings.dockBadge" = "Show update count on the Dock icon";
 "settings.done" = "Done";
 "settings.general" = "General";
-"settings.hideAfterLaunch" = "Hide Rafi after opening an app";
+"settings.hideAfterLaunch" = "Hide App Control Center after opening an app";
 "settings.hotkey" = "Show/hide with ⌥⌘A from anywhere";
 "settings.iconSize" = "Icon size";
 "settings.launchAtLogin" = "Open at login";
@@ -82,7 +82,7 @@
 "settings.tools.noBrew" = "Install Homebrew (brew.sh) and then mas to update App Store apps from here.";
 "settings.tools.notInstalled" = "not installed";
 "settings.updates" = "Updates";
-"settings.updates.footer" = "Apps from developer websites (Sparkle) are updated directly: Rafi checks the developer’s signature before replacing anything.";
+"settings.updates.footer" = "Apps from developer websites (Sparkle) are updated directly: App Control Center checks the developer’s signature before replacing anything.";
 "sort.az" = "Name A–Z";
 "sort.recent" = "Recently Added";
 "sort.za" = "Name Z–A";

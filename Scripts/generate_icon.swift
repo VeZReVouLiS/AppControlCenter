@@ -1,4 +1,4 @@
-// Draws the Rafi app icon (a shelf of app tiles) and writes an .iconset.
+// Draws the App Control Center app icon (a shelf of app tiles) and writes an .iconset.
 // Usage: swift Scripts/generate_icon.swift <output.iconset>
 import AppKit
 

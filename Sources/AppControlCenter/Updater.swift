@@ -119,7 +119,7 @@ enum Updater {
 enum SparkleInstaller {
     static func install(app: AppItem, item: SparkleItem, progress: @escaping Updater.Progress) async throws {
         let fm = FileManager.default
-        let work = fm.temporaryDirectory.appendingPathComponent("Rafi-\(UUID().uuidString)")
+        let work = fm.temporaryDirectory.appendingPathComponent("AppControlCenter-\(UUID().uuidString)")
         try fm.createDirectory(at: work, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: work) }
 
@@ -261,7 +261,7 @@ enum SparkleInstaller {
 
     private static func replace(_ dest: URL, with newApp: URL) async throws {
         let fm = FileManager.default
-        let staged = dest.deletingLastPathComponent().appendingPathComponent(".\(dest.lastPathComponent).rafi-new")
+        let staged = dest.deletingLastPathComponent().appendingPathComponent(".\(dest.lastPathComponent).acc-new")
         try? fm.removeItem(at: staged)
 
         let copy = await Shell.run("/usr/bin/ditto", [newApp.path, staged.path])

@@ -97,7 +97,7 @@ struct SettingsView: View {
             .formStyle(.grouped)
 
             HStack {
-                Text("Rafi \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+                Text("App Control Center \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button(L("settings.done")) { dismiss() }

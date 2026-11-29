@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Rafi",
+    name: "AppControlCenter",
     platforms: [.macOS(.v13)],
     targets: [
         .executableTarget(
-            name: "Rafi",
-            path: "Sources/Rafi",
+            name: "AppControlCenter",
+            path: "Sources/AppControlCenter",
             linkerSettings: [.linkedFramework("Carbon")]
         )
     ]

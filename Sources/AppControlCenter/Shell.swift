@@ -1,9 +1,9 @@
 import Foundation
 
-/// Appends a line to ~/Library/Logs/Rafi.log (viewable in Console.app).
+/// Appends a line to ~/Library/Logs/AppControlCenter.log (viewable in Console.app).
 enum Log {
-    static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Rafi.log")
-    private static let queue = DispatchQueue(label: "rafi.log")
+    static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/AppControlCenter.log")
+    private static let queue = DispatchQueue(label: "appcontrolcenter.log")
 
     static func write(_ message: String) {
         let line = "[\(ISO8601DateFormatter().string(from: Date()))] \(message)\n"

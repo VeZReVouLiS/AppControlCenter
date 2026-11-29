@@ -1,8 +1,8 @@
 import SwiftUI
 
 extension Notification.Name {
-    static let focusSearch = Notification.Name("RafiFocusSearch")
-    static let openSettings = Notification.Name("RafiOpenSettings")
+    static let focusSearch = Notification.Name("ACCFocusSearch")
+    static let openSettings = Notification.Name("ACCOpenSettings")
 }
 
 final class ContentUIState: ObservableObject {

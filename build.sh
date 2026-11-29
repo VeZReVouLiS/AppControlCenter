@@ -1,6 +1,7 @@
 #!/bin/bash
-# Builds Build/Rafi.app from source. Usage: ./build.sh [--install]
+# Builds "Build/App Control Center.app" from source. Usage: ./build.sh [--install | --zip]
 #   --install   also copies the app to /Applications and opens it
+#   --zip       also makes dist/AppControlCenter-<version>.zip for a GitHub release
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -11,7 +12,7 @@ FLAGS=(-c release --arch arm64 --arch x86_64 -Xlinker -platform_version -Xlinker
 
 echo "==> Compiling (release, universal, SDK $SDK_VERSION)…"
 swift build "${FLAGS[@]}" 2>&1 | grep -vE "ld: warning: search path|x86_64 architecture is deprecated" || true
-BIN=$(swift build "${FLAGS[@]}" --show-bin-path)/Rafi
+BIN=$(swift build "${FLAGS[@]}" --show-bin-path)/AppControlCenter
 [ -x "$BIN" ] || { echo "build failed"; exit 1; }
 
 if [ ! -f Resources/AppIcon.icns ]; then
@@ -22,10 +23,11 @@ if [ ! -f Resources/AppIcon.icns ]; then
   rm -rf "$TMP"
 fi
 
-APP="Build/Rafi.app"
+NAME="App Control Center"
+APP="Build/$NAME.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/Rafi"
+cp "$BIN" "$APP/Contents/MacOS/AppControlCenter"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 cp -R Resources/en.lproj Resources/el.lproj "$APP/Contents/Resources/"
@@ -35,10 +37,24 @@ codesign --force --deep --options runtime --sign - "$APP"
 
 echo "==> Done: $APP"
 
+if [ "${1:-}" = "--zip" ]; then
+  VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Resources/Info.plist)
+  mkdir -p dist
+  ZIP="dist/AppControlCenter-$VERSION.zip"
+  rm -f "$ZIP"
+  ditto -c -k --keepParent "$APP" "$ZIP"
+  echo "==> Release archive: $ZIP"
+fi
+
 if [ "${1:-}" = "--install" ]; then
-  pkill -x Rafi 2>/dev/null || true
-  rm -rf /Applications/Rafi.app
-  ditto "$APP" /Applications/Rafi.app
-  open /Applications/Rafi.app
+  pkill -x AppControlCenter 2>/dev/null || true
+  # The app used to be called Rafi: quit it and move it to the Trash.
+  if [ -d /Applications/Rafi.app ]; then
+    pkill -x Rafi 2>/dev/null || true
+    mv /Applications/Rafi.app ~/.Trash/"Rafi $(date +%s).app"
+  fi
+  rm -rf "/Applications/$NAME.app"
+  ditto "$APP" "/Applications/$NAME.app"
+  open "/Applications/$NAME.app"
   echo "==> Installed to /Applications"
 fi

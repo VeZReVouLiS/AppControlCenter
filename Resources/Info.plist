@@ -5,13 +5,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Rafi</string>
+	<string>App Control Center</string>
 	<key>CFBundleExecutable</key>
-	<string>Rafi</string>
+	<string>AppControlCenter</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.vezrevoulis.rafi</string>
+	<string>io.github.vezrevoulis.appcontrolcenter</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleLocalizations</key>
@@ -20,7 +20,7 @@
 		<string>el</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>Rafi</string>
+	<string>App Control Center</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -34,10 +34,10 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 Rafi contributors. MIT License.</string>
+	<string>© 2026 App Control Center contributors. MIT License.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Rafi asks for your administrator password only when an update must replace an app you don’t own.</string>
+	<string>App Control Center asks for your administrator password only when an update must replace an app you don’t own.</string>
 </dict>
 </plist>
