@@ -171,6 +171,11 @@ final class AppLibrary: ObservableObject {
     }
 
     func update(_ app: AppItem) {
+        // iPhone/iPad apps can only be updated by the App Store itself.
+        if app.isWrappediOS, case .appStore = updates[app.id]?.source {
+            Updater.openAppStoreUpdates()
+            return
+        }
         Task { await performUpdate(app) }
     }
 
@@ -192,11 +197,8 @@ final class AppLibrary: ObservableObject {
         }
         Task {
             if !storeItems.isEmpty { await performStoreBatch(storeItems) }
-            if !iosApps.isEmpty {
-                // iPhone/iPad apps can only be updated by the App Store itself: open it once.
-                Updater.openAppStoreUpdates()
-                for app in iosApps { updateStates[app.id] = .failed(L("error.iOSAppNeedsAppStore")) }
-            }
+            // iPhone/iPad apps can only be updated by the App Store itself: open it once.
+            if !iosApps.isEmpty { Updater.openAppStoreUpdates() }
             for app in others { await performUpdate(app) }
             isUpdatingAll = false
         }

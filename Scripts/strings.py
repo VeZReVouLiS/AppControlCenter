@@ -53,6 +53,7 @@ S = {
 "updates.available.count": ("%d updates available", "Διαθέσιμες ενημερώσεις: %d"),
 "updates.updateAll": ("Update All", "Ενημέρωση όλων"),
 "updates.updateTo": ("Update to %@", "Ενημέρωση σε %@"),
+"updates.inAppStore": ("Update to %@ in the App Store (iPhone/iPad app)", "Ενημέρωση σε %@ στο App Store (εφαρμογή iPhone/iPad)"),
 "updates.failed": ("Update failed", "Η ενημέρωση απέτυχε"),
 "updates.failedFor": ("Couldn’t update %@", "Δεν ήταν δυνατή η ενημέρωση του %@"),
 "updates.done": ("Updated", "Ενημερώθηκε"),

@@ -378,12 +378,12 @@ struct AppCell: View {
         default:
             if update != nil && !isRunning {
                 Button { library.update(app) } label: {
-                    Image(systemName: "arrow.down.circle.fill")
+                    Image(systemName: app.isWrappediOS ? "arrow.up.forward.app.fill" : "arrow.down.circle.fill")
                         .foregroundStyle(.white, Color.accentColor)
                         .font(.system(size: 20))
                 }
                 .buttonStyle(.plain)
-                .help(L("updates.updateTo", update?.version ?? ""))
+                .help(app.isWrappediOS ? L("updates.inAppStore", update?.version ?? "") : L("updates.updateTo", update?.version ?? ""))
             }
         }
     }
@@ -432,7 +432,7 @@ struct AppCell: View {
     private var menu: some View {
         Button(L("menu.open")) { library.launch(app) }
         if let update, !isRunning {
-            Button(L("updates.updateTo", update.version)) { library.update(app) }
+            Button(app.isWrappediOS ? L("updates.inAppStore", update.version) : L("updates.updateTo", update.version)) { library.update(app) }
         }
         if case .failed(let msg) = state {
             Button(L("menu.showError")) {

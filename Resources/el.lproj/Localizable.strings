@@ -97,6 +97,7 @@
 "updates.done" = "Ενημερώθηκε";
 "updates.failed" = "Η ενημέρωση απέτυχε";
 "updates.failedFor" = "Δεν ήταν δυνατή η ενημέρωση του %@";
+"updates.inAppStore" = "Ενημέρωση σε %@ στο App Store (εφαρμογή iPhone/iPad)";
 "updates.lastChecked" = "τελευταίος έλεγχος %@";
 "updates.none" = "Όλες οι εφαρμογές είναι ενημερωμένες";
 "updates.updateAll" = "Ενημέρωση όλων";

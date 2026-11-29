@@ -97,6 +97,7 @@
 "updates.done" = "Updated";
 "updates.failed" = "Update failed";
 "updates.failedFor" = "Couldn’t update %@";
+"updates.inAppStore" = "Update to %@ in the App Store (iPhone/iPad app)";
 "updates.lastChecked" = "last checked %@";
 "updates.none" = "All apps are up to date";
 "updates.updateAll" = "Update All";
