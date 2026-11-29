@@ -77,20 +77,8 @@ enum UpdateChecker {
             }
         }
 
-        // iPhone/iPad apps: look up by store item ID
-        let iosApps = apps.filter { $0.isWrappediOS && $0.storeItemID != nil }
-        for chunk in iosApps.chunked(into: 40) {
-            let ids = chunk.compactMap { $0.storeItemID.map(String.init) }.joined(separator: ",")
-            let items = await lookup(query: "id=\(ids)")
-            let byID = Dictionary(items.map { ($0.trackId, $0) }, uniquingKeysWith: { a, _ in a })
-            for app in chunk {
-                guard let sid = app.storeItemID, let item = byID[sid] else { continue }
-                result.storeIDs[app.id] = sid
-                if let installed = app.shortVersion, Version.isNewer(item.version, than: installed) {
-                    result.updates[app.id] = AvailableUpdate(version: item.version, source: .appStore(trackID: sid), installedVersion: installed)
-                }
-            }
-        }
+        // iPhone/iPad apps are skipped on purpose: only the App Store itself can update them,
+        // so listing them here would just offer a button that cannot work.
         return result
     }
 
