@@ -216,6 +216,7 @@ final class AppLibrary: ObservableObject {
             }
             rescan()
         } catch {
+            Log.write("App Store batch failed: \(error.localizedDescription)")
             for (app, _) in items { updateStates[app.id] = .failed(error.localizedDescription) }
         }
     }
@@ -246,6 +247,7 @@ final class AppLibrary: ObservableObject {
             finishSuccess(app)
             rescan()
         } catch {
+            Log.write("update failed: \(app.name) \(app.url.path): \(error.localizedDescription)")
             updateStates[app.id] = .failed(error.localizedDescription)
         }
     }

@@ -1,5 +1,24 @@
 import Foundation
 
+/// Appends a line to ~/Library/Logs/Rafi.log (viewable in Console.app).
+enum Log {
+    static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Rafi.log")
+    private static let queue = DispatchQueue(label: "rafi.log")
+
+    static func write(_ message: String) {
+        let line = "[\(ISO8601DateFormatter().string(from: Date()))] \(message)\n"
+        queue.async {
+            if let handle = try? FileHandle(forWritingTo: url) {
+                handle.seekToEndOfFile()
+                handle.write(Data(line.utf8))
+                try? handle.close()
+            } else {
+                try? Data(line.utf8).write(to: url)
+            }
+        }
+    }
+}
+
 enum Shell {
     struct Result {
         let status: Int32
@@ -69,7 +88,9 @@ enum Shell {
         let escaped = command
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "\"", with: "\\\"")
-        return await run("/usr/bin/osascript", ["-e", "do shell script \"\(escaped)\" with administrator privileges"])
+        let r = await run("/usr/bin/osascript", ["-e", "do shell script \"\(escaped)\" with administrator privileges"])
+        Log.write("admin: \(command)\n  status=\(r.status)\n  output: \(r.combined)")
+        return r
     }
 
     /// Single-quotes a string for /bin/sh.

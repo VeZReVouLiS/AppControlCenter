@@ -8,6 +8,7 @@
 "error.developerMismatch" = "The new version is signed by a different developer, so it was not installed.";
 "error.iOSAppNeedsAppStore" = "iPhone and iPad apps can only be updated by the App Store, so its Updates page was opened.";
 "error.installerOpened" = "This update is an installer package; it was opened in Installer.";
+"error.masFallback" = "The update could not finish through mas, so the App Store Updates page was opened.";
 "error.masMissing" = "App Store updates need the free “mas” tool. Install it in Rafi’s Settings.";
 "error.missingSignature" = "The download is not signed by the developer, so it was not installed.";
 "error.noAppInArchive" = "The download does not contain this app.";

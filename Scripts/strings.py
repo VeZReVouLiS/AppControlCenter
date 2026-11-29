@@ -89,6 +89,7 @@ S = {
 "settings.updates.footer": ("Apps from developer websites (Sparkle) are updated directly: Rafi checks the developer’s signature before replacing anything.", "Οι εφαρμογές από ιστότοπους δημιουργών (Sparkle) ενημερώνονται απευθείας: το Rafi ελέγχει την υπογραφή του δημιουργού πριν αντικαταστήσει οτιδήποτε."),
 "error.cancelled": ("The password prompt was cancelled.", "Η εισαγωγή κωδικού ακυρώθηκε."),
 "error.iOSAppNeedsAppStore": ("iPhone and iPad apps can only be updated by the App Store, so its Updates page was opened.", "Οι εφαρμογές iPhone/iPad ενημερώνονται μόνο από το App Store, γι’ αυτό άνοιξε η σελίδα Ενημερώσεων."),
+"error.masFallback": ("The update could not finish through mas, so the App Store Updates page was opened.", "Η ενημέρωση δεν ολοκληρώθηκε μέσω mas, γι’ αυτό άνοιξε η σελίδα Ενημερώσεων του App Store."),
 "settings.done": ("Done", "Τέλος"),
 "error.masMissing": ("App Store updates need the free “mas” tool. Install it in Rafi’s Settings.", "Οι ενημερώσεις του App Store χρειάζονται το δωρεάν εργαλείο «mas». Εγκατέστησέ το από τις Ρυθμίσεις του Rafi."),
 "error.brewMissing": ("Homebrew is not installed.", "Το Homebrew δεν είναι εγκατεστημένο."),

@@ -70,12 +70,16 @@ enum Updater {
         let ids = items.map { String($0.1) }.joined(separator: " ")
         // Run as root but tell mas who the real user is: it drops back to that user for the
         // App Store session and keeps root only for the installer step (same as `sudo mas update`).
-        let env = "SUDO_UID=\(getuid()) SUDO_GID=\(getgid()) SUDO_USER=\(Shell.quote(NSUserName())) HOME=\(Shell.quote(NSHomeDirectory()))"
-        let r = await Shell.runAsAdmin("/usr/bin/env \(env) \(Shell.quote(mas)) update \(ids) 2>&1")
+        // `launchctl asuser` runs it inside the user's GUI session so it can reach the App Store
+        // agents; a watchdog stops it if it stalls (exit 142 = SIGALRM).
+        let uid = getuid()
+        let env = "SUDO_UID=\(uid) SUDO_GID=\(getgid()) SUDO_USER=\(Shell.quote(NSUserName())) HOME=\(Shell.quote(NSHomeDirectory()))"
+        let r = await Shell.runAsAdmin("/usr/bin/pkill -x mas; /bin/launchctl asuser \(uid) /usr/bin/env \(env) /usr/bin/perl -e 'alarm 900; exec @ARGV' \(Shell.quote(mas)) update \(ids) 2>&1")
         if !r.ok {
-            // User cancelled the password prompt, or mas failed outright.
-            let message = r.combined.contains("-128") ? L("error.cancelled") : r.tail
-            throw UpdateError.commandFailed(message)
+            if r.combined.contains("-128") { throw UpdateError.commandFailed(L("error.cancelled")) }
+            // mas failed or stalled: hand over to the App Store's own Updates page.
+            await MainActor.run { openAppStoreUpdates() }
+            throw UpdateError.commandFailed(L("error.masFallback") + "\n" + r.tail)
         }
         var errors: [String: Error] = [:]
         for (app, _) in items {
