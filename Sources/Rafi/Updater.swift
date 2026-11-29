@@ -14,6 +14,7 @@ enum UpdateError: LocalizedError {
     case developerMismatch
     case appStillRunning
     case installerOpened
+    case iOSAppNeedsAppStore
 
     var errorDescription: String? {
         switch self {
@@ -29,6 +30,7 @@ enum UpdateError: LocalizedError {
         case .developerMismatch: return L("error.developerMismatch")
         case .appStillRunning: return L("error.appStillRunning")
         case .installerOpened: return L("error.installerOpened")
+        case .iOSAppNeedsAppStore: return L("error.iOSAppNeedsAppStore")
         }
     }
 }
@@ -39,6 +41,11 @@ enum Updater {
     static func perform(app: AppItem, update: AvailableUpdate, tools: Tools, progress: @escaping Progress) async throws {
         switch update.source {
         case .appStore(let trackID):
+            if app.isWrappediOS {
+                // mas cannot update iPhone/iPad apps; only the App Store can.
+                await MainActor.run { openAppStoreUpdates() }
+                throw UpdateError.iOSAppNeedsAppStore
+            }
             let errors = try await updateFromAppStore([(app, trackID)], tools: tools, progress: progress)
             if let error = errors[app.id] { throw error }
 
@@ -75,6 +82,11 @@ enum Updater {
             do { try verifyChanged(app) } catch { errors[app.id] = error }
         }
         return errors
+    }
+
+    @MainActor
+    static func openAppStoreUpdates() {
+        if let url = URL(string: "macappstore://showUpdatesPage") { NSWorkspace.shared.open(url) }
     }
 
     private static func verifyChanged(_ app: AppItem) throws {

@@ -180,8 +180,11 @@ final class AppLibrary: ObservableObject {
         let targets = allApps.filter { updates[$0.id] != nil && !isUpdating($0) }
         var storeItems: [(AppItem, Int)] = []
         var others: [AppItem] = []
+        var iosApps: [AppItem] = []
         for app in targets {
-            if case .appStore(let id) = updates[app.id]?.source, tools.mas != nil {
+            if case .appStore = updates[app.id]?.source, app.isWrappediOS {
+                iosApps.append(app)
+            } else if case .appStore(let id) = updates[app.id]?.source, tools.mas != nil {
                 storeItems.append((app, id))
             } else {
                 others.append(app)
@@ -189,6 +192,11 @@ final class AppLibrary: ObservableObject {
         }
         Task {
             if !storeItems.isEmpty { await performStoreBatch(storeItems) }
+            if !iosApps.isEmpty {
+                // iPhone/iPad apps can only be updated by the App Store itself: open it once.
+                Updater.openAppStoreUpdates()
+                for app in iosApps { updateStates[app.id] = .failed(L("error.iOSAppNeedsAppStore")) }
+            }
             for app in others { await performUpdate(app) }
             isUpdatingAll = false
         }

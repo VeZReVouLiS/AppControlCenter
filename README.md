@@ -28,7 +28,8 @@ external folders/drives and one-click updates.* — [English below](#english)
 
 | Εφαρμογή από | Πώς βρίσκει την ενημέρωση | Πώς την εγκαθιστά |
 |---|---|---|
-| App Store (Mac & iPhone/iPad) | Δημόσιο iTunes Search API της Apple | Με το δωρεάν εργαλείο [`mas`](https://github.com/mas-cli/mas), χωρίς να ανοίξει το App Store |
+| App Store (εφαρμογές Mac) | Δημόσιο iTunes Search API της Apple | Με το δωρεάν εργαλείο [`mas`](https://github.com/mas-cli/mas), χωρίς να ανοίξει το App Store (ζητά μία φορά κωδικό διαχειριστή) |
+| App Store (εφαρμογές iPhone/iPad στον Mac) | Δημόσιο iTunes Search API της Apple | Ανοίγει η σελίδα Ενημερώσεων του App Store (το mas δεν τις υποστηρίζει) |
 | Homebrew cask | `brew outdated --cask --greedy` | `brew upgrade --cask` |
 | Ιστότοπο δημιουργού (Sparkle) | Το appcast του δημιουργού | Κατεβάζει, ελέγχει την υπογραφή EdDSA και την υπογραφή κώδικα (ίδιος δημιουργός) και αντικαθιστά την εφαρμογή |
 
@@ -63,7 +64,8 @@ external folders/drives and one-click updates.* — [English below](#english)
 - **Linked folders**: add any folder or external drive; its apps appear **at the end** by default
   (or merged alphabetically). Disconnected drives are remembered and come back when plugged in.
 - **Filters**: All · Built-in · Installed · Linked Folders · Updates. **Sort**: A–Z, Z–A, Recently Added.
-- **Updates without opening the App Store**: App Store apps via [`mas`](https://github.com/mas-cli/mas),
+- **Updates without opening the App Store**: Mac App Store apps via [`mas`](https://github.com/mas-cli/mas)
+  (one admin password prompt; iPhone/iPad apps still open the App Store's Updates page, since mas can't update them),
   Homebrew casks via `brew`, and Sparkle apps directly, with EdDSA plus code-signature (same developer)
   verification before anything is replaced.
 - Global shortcut **⌥⌘A**. Follows the system **language** (English/Greek) and **appearance** (light/dark).
