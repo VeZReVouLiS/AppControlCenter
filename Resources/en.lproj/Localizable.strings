@@ -2,6 +2,7 @@
 "error.appStillRunning" = "The app did not quit. Quit it and try again.";
 "error.badSignature" = "The download’s signature is invalid, so it was not installed.";
 "error.brewMissing" = "Homebrew is not installed.";
+"error.cancelled" = "The password prompt was cancelled.";
 "error.codeSignatureInvalid" = "The new version’s code signature is invalid.";
 "error.commandFailed" = "The update command failed.";
 "error.developerMismatch" = "The new version is signed by a different developer, so it was not installed.";
@@ -55,7 +56,7 @@
 "progress.homebrew" = "Updating with Homebrew…";
 "progress.installing" = "Installing…";
 "progress.installingMas" = "Installing mas…";
-"progress.needsAdmin" = "Waiting for password…";
+"progress.needsAdmin" = "Waiting for administrator password…";
 "progress.starting" = "Starting…";
 "progress.verifying" = "Verifying…";
 "scanning" = "Looking for apps…";

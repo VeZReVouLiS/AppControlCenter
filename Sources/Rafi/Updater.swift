@@ -39,16 +39,8 @@ enum Updater {
     static func perform(app: AppItem, update: AvailableUpdate, tools: Tools, progress: @escaping Progress) async throws {
         switch update.source {
         case .appStore(let trackID):
-            guard let mas = tools.mas else { throw UpdateError.masMissing }
-            progress(L("progress.appStore"))
-            var r = await Shell.run(mas, ["upgrade", String(trackID)])
-            let text = r.combined.lowercased()
-            if !r.ok, text.contains("root") || text.contains("sudo") || text.contains("privilege") {
-                progress(L("progress.needsAdmin"))
-                r = await Shell.runAsAdmin("\(Shell.quote(mas)) upgrade \(trackID)")
-            }
-            guard r.ok else { throw UpdateError.commandFailed(r.tail) }
-            try verifyChanged(app)
+            let errors = try await updateFromAppStore([(app, trackID)], tools: tools, progress: progress)
+            if let error = errors[app.id] { throw error }
 
         case .homebrew(let token):
             guard let brew = tools.brew else { throw UpdateError.brewMissing }
@@ -60,6 +52,29 @@ enum Updater {
         case .sparkle(let item):
             try await SparkleInstaller.install(app: app, item: item, progress: progress)
         }
+    }
+
+    /// Updates several App Store apps with a single administrator prompt
+    /// (mas 2+ needs root to install updates). Returns the error per app, if any.
+    static func updateFromAppStore(_ items: [(AppItem, Int)], tools: Tools,
+                                   progress: @escaping Progress) async throws -> [String: Error] {
+        guard let mas = tools.mas else { throw UpdateError.masMissing }
+        progress(L("progress.needsAdmin"))
+        let ids = items.map { String($0.1) }.joined(separator: " ")
+        // Run as root but tell mas who the real user is: it drops back to that user for the
+        // App Store session and keeps root only for the installer step (same as `sudo mas update`).
+        let env = "SUDO_UID=\(getuid()) SUDO_GID=\(getgid()) SUDO_USER=\(Shell.quote(NSUserName())) HOME=\(Shell.quote(NSHomeDirectory()))"
+        let r = await Shell.runAsAdmin("/usr/bin/env \(env) \(Shell.quote(mas)) update \(ids) 2>&1")
+        if !r.ok {
+            // User cancelled the password prompt, or mas failed outright.
+            let message = r.combined.contains("-128") ? L("error.cancelled") : r.tail
+            throw UpdateError.commandFailed(message)
+        }
+        var errors: [String: Error] = [:]
+        for (app, _) in items {
+            do { try verifyChanged(app) } catch { errors[app.id] = error }
+        }
+        return errors
     }
 
     private static func verifyChanged(_ app: AppItem) throws {

@@ -177,10 +177,49 @@ final class AppLibrary: ObservableObject {
     func updateAll() {
         guard !isUpdatingAll else { return }
         isUpdatingAll = true
-        let targets = allApps.filter { updates[$0.id] != nil }
+        let targets = allApps.filter { updates[$0.id] != nil && !isUpdating($0) }
+        var storeItems: [(AppItem, Int)] = []
+        var others: [AppItem] = []
+        for app in targets {
+            if case .appStore(let id) = updates[app.id]?.source, tools.mas != nil {
+                storeItems.append((app, id))
+            } else {
+                others.append(app)
+            }
+        }
         Task {
-            for app in targets { await performUpdate(app) }
+            if !storeItems.isEmpty { await performStoreBatch(storeItems) }
+            for app in others { await performUpdate(app) }
             isUpdatingAll = false
+        }
+    }
+
+    /// All App Store updates in one go, so the admin password is asked only once.
+    private func performStoreBatch(_ items: [(AppItem, Int)]) async {
+        for (app, _) in items { updateStates[app.id] = .running(L("progress.needsAdmin")) }
+        do {
+            let errors = try await Updater.updateFromAppStore(items, tools: tools) { _ in }
+            for (app, _) in items {
+                if let error = errors[app.id] {
+                    updateStates[app.id] = .failed(error.localizedDescription)
+                } else {
+                    finishSuccess(app)
+                }
+            }
+            rescan()
+        } catch {
+            for (app, _) in items { updateStates[app.id] = .failed(error.localizedDescription) }
+        }
+    }
+
+    private func finishSuccess(_ app: AppItem) {
+        IconCache.shared.invalidate(app.url.path)
+        updates[app.id] = nil
+        updateStates[app.id] = .succeeded
+        updateDockBadge()
+        Task {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if updateStates[app.id] == .succeeded { updateStates[app.id] = nil }
         }
     }
 
@@ -196,13 +235,8 @@ final class AppLibrary: ObservableObject {
                     }
                 }
             }
-            IconCache.shared.invalidate(app.url.path)
-            updates[app.id] = nil
-            updateStates[app.id] = .succeeded
-            updateDockBadge()
+            finishSuccess(app)
             rescan()
-            try? await Task.sleep(nanoseconds: 4_000_000_000)
-            if updateStates[app.id] == .succeeded { updateStates[app.id] = nil }
         } catch {
             updateStates[app.id] = .failed(error.localizedDescription)
         }

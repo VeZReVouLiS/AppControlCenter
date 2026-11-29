@@ -2,6 +2,7 @@
 "error.appStillRunning" = "Η εφαρμογή δεν τερματίστηκε. Κλείσ’ την και δοκίμασε ξανά.";
 "error.badSignature" = "Η υπογραφή της λήψης δεν είναι έγκυρη, γι’ αυτό δεν εγκαταστάθηκε.";
 "error.brewMissing" = "Το Homebrew δεν είναι εγκατεστημένο.";
+"error.cancelled" = "Η εισαγωγή κωδικού ακυρώθηκε.";
 "error.codeSignatureInvalid" = "Η υπογραφή κώδικα της νέας έκδοσης δεν είναι έγκυρη.";
 "error.commandFailed" = "Η εντολή ενημέρωσης απέτυχε.";
 "error.developerMismatch" = "Η νέα έκδοση είναι υπογεγραμμένη από άλλον δημιουργό, γι’ αυτό δεν εγκαταστάθηκε.";
@@ -55,7 +56,7 @@
 "progress.homebrew" = "Ενημέρωση μέσω Homebrew…";
 "progress.installing" = "Εγκατάσταση…";
 "progress.installingMas" = "Εγκατάσταση mas…";
-"progress.needsAdmin" = "Αναμονή για κωδικό…";
+"progress.needsAdmin" = "Αναμονή για κωδικό διαχειριστή…";
 "progress.starting" = "Έναρξη…";
 "progress.verifying" = "Επαλήθευση…";
 "scanning" = "Αναζήτηση εφαρμογών…";
