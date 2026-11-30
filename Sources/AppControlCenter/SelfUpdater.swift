@@ -152,6 +152,13 @@ final class SelfUpdater: ObservableObject {
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
         process.arguments = ["-c", script]
         try process.run()
+        Log.write("self-update: installing \(newApp.lastPathComponent), quitting to relaunch")
+        // A normal quit can be held up (e.g. an open sheet), and the swap script waits for this
+        // process to exit, so make sure it does.
+        DispatchQueue.global().asyncAfter(deadline: .now() + 3) { exit(0) }
+        for window in NSApp.windows {
+            if let sheet = window.attachedSheet { window.endSheet(sheet) }
+        }
         NSApp.terminate(nil)
     }
 }
