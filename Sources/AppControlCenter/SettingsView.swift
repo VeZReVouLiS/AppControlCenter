@@ -17,12 +17,18 @@ struct SettingsView: View {
     @AppStorage("autoCheckUpdates") private var autoCheckUpdates = true
     @AppStorage("dockBadge") private var dockBadge = true
     @AppStorage("iconSize") private var iconSize: Double = 72
+    @AppStorage("windowStyle") private var windowStyle = WindowStyle.standard.rawValue
     @StateObject private var state = SettingsUIState()
 
     var body: some View {
         VStack(spacing: 0) {
             Form {
                 Section(L("settings.general")) {
+                    Picker(L("settings.window"), selection: $windowStyle) {
+                        Text(L("settings.window.floating")).tag(WindowStyle.floating.rawValue)
+                        Text(L("settings.window.standard")).tag(WindowStyle.standard.rawValue)
+                    }
+                    .pickerStyle(.radioGroup)
                     Toggle(L("settings.hotkey"), isOn: $globalHotkey)
                     Toggle(L("settings.hideAfterLaunch"), isOn: $hideAfterLaunch)
                     Toggle(L("settings.launchAtLogin"), isOn: $state.launchAtLogin)

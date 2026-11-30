@@ -95,6 +95,9 @@
 "settings.tools.notInstalled" = "δεν είναι εγκατεστημένο";
 "settings.updates" = "Ενημερώσεις";
 "settings.updates.footer" = "Οι εφαρμογές από ιστότοπους δημιουργών (Sparkle) ενημερώνονται απευθείας: το App Control Center ελέγχει την υπογραφή του δημιουργού πριν αντικαταστήσει οτιδήποτε.";
+"settings.window" = "Παράθυρο";
+"settings.window.floating" = "Αιωρούμενο — κλείνει όταν πατάς κάπου έξω ή Esc";
+"settings.window.standard" = "Σταθερό — κλείνει με το κουμπί ✕";
 "sort.az" = "Όνομα Α–Ω";
 "sort.recent" = "Πρόσφατα προστεθειμένες";
 "sort.za" = "Όνομα Ω–Α";

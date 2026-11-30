@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             "autoCheckUpdates": true,
             "dockBadge": true,
             "iconSize": 72.0,
+            "windowStyle": WindowStyle.standard.rawValue,
         ])
 
         buildMenu()
@@ -25,7 +26,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         applyHotkey()
 
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.applyHotkey() }
+            Task { @MainActor in
+                self?.applyHotkey()
+                self?.applyWindowStyle()
+            }
         }
 
         if UserDefaults.standard.bool(forKey: "autoCheckUpdates") {
@@ -71,6 +75,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         library.rescanIfStale()
     }
 
+    /// Floating mode: clicking another app (or the desktop) puts the window away.
+    func applicationDidResignActive(_ notification: Notification) {
+        if WindowStyle.current == .floating, window.isVisible {
+            window.orderOut(nil)
+        }
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     // MARK: Window
@@ -88,11 +99,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.isMovableByWindowBackground = true
         window.minSize = NSSize(width: 760, height: 480)
         window.delegate = self
+        applyWindowStyle()
         window.contentView = NSHostingView(rootView: ContentView(library: library))
         window.center()
         window.setFrameAutosaveName("ACCMainWindow")
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private var appliedStyle: WindowStyle?
+
+    /// Floating: stays above other windows, follows you to the current Space, no title-bar buttons
+    /// (Esc or a click elsewhere closes it). Standard: an ordinary window closed with its X button.
+    private func applyWindowStyle() {
+        let style = WindowStyle.current
+        guard style != appliedStyle else { return }
+        appliedStyle = style
+        let floating = style == .floating
+        window.level = floating ? .floating : .normal
+        window.collectionBehavior = floating ? [.moveToActiveSpace, .fullScreenAuxiliary] : []
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            window.standardWindowButton(button)?.isHidden = floating
+        }
     }
 
     private func writeSnapshot(to url: URL) {
@@ -210,6 +238,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func focusSearch() {
         showWindow()
+    }
+}
+
+enum WindowStyle: String, CaseIterable {
+    case floating, standard
+
+    static var current: WindowStyle {
+        WindowStyle(rawValue: UserDefaults.standard.string(forKey: "windowStyle") ?? "") ?? .standard
     }
 }
 

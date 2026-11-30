@@ -95,6 +95,9 @@
 "settings.tools.notInstalled" = "not installed";
 "settings.updates" = "Updates";
 "settings.updates.footer" = "Apps from developer websites (Sparkle) are updated directly: App Control Center checks the developer’s signature before replacing anything.";
+"settings.window" = "Window";
+"settings.window.floating" = "Floating — closes when you click outside it or press Esc";
+"settings.window.standard" = "Standard — closes with the ✕ button";
 "sort.az" = "Name A–Z";
 "sort.recent" = "Recently Added";
 "sort.za" = "Name Z–A";

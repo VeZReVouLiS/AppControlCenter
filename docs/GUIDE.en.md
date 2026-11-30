@@ -127,6 +127,7 @@ until the next version. You can also check from Settings with **Check for App Up
 
 Open them with the gear at the top right, or **⌘,**.
 
+- **Window**: *Floating* stays above other windows and closes when you click outside it or press Esc. *Standard* is an ordinary window that closes with ✕. The app keeps running either way, so the Dock icon or ⌥⌘A brings it back.
 - **Show/hide with ⌥⌘A from anywhere**
 - **Hide after opening an app**
 - **Open at login**, so it starts with your Mac
