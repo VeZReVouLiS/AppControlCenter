@@ -110,6 +110,7 @@ S = {
 "error.masMissing": ("App Store updates need the free “mas” tool. Install it in App Control Center’s Settings.", "Οι ενημερώσεις του App Store χρειάζονται το δωρεάν εργαλείο «mas». Εγκατέστησέ το από τις Ρυθμίσεις του App Control Center."),
 "error.brewMissing": ("Homebrew is not installed.", "Το Homebrew δεν είναι εγκατεστημένο."),
 "error.commandFailed": ("The update command failed.", "Η εντολή ενημέρωσης απέτυχε."),
+"error.notOfferedYet": ("The App Store isn't offering this version to your Mac yet (updates roll out gradually). Try again later.", "Το App Store δεν δίνει ακόμα αυτή την έκδοση στο Mac σου (οι ενημερώσεις βγαίνουν σταδιακά). Δοκίμασε αργότερα."),
 "error.nothingChanged": ("The update finished but the app version did not change. Make sure you are signed in to the App Store.", "Η ενημέρωση ολοκληρώθηκε αλλά η έκδοση δεν άλλαξε. Βεβαιώσου ότι είσαι συνδεδεμένος στο App Store."),
 "error.missingSignature": ("The download is not signed by the developer, so it was not installed.", "Η λήψη δεν είναι υπογεγραμμένη από τον δημιουργό, γι’ αυτό δεν εγκαταστάθηκε."),
 "error.badSignature": ("The download’s signature is invalid, so it was not installed.", "Η υπογραφή της λήψης δεν είναι έγκυρη, γι’ αυτό δεν εγκαταστάθηκε."),

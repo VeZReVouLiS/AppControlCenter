@@ -34,7 +34,7 @@ enum Shell {
         }
     }
 
-    static func run(_ path: String, _ args: [String]) async -> Result {
+    static func run(_ path: String, _ args: [String], env extra: [String: String] = [:]) async -> Result {
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 let process = Process()
@@ -45,6 +45,7 @@ enum Shell {
                 env["HOMEBREW_NO_ENV_HINTS"] = "1"
                 env["HOMEBREW_NO_COLOR"] = "1"
                 env["NONINTERACTIVE"] = "1"
+                env.merge(extra) { _, new in new }
                 process.environment = env
 
                 let outPipe = Pipe(), errPipe = Pipe()

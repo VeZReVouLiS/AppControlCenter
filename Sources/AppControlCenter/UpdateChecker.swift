@@ -12,7 +12,7 @@ enum UpdateChecker {
 
         // 1. Mac App Store (and iPhone/iPad apps)
         let storeApps = apps.filter { $0.isFromAppStore }
-        let store = await checkAppStore(storeApps)
+        let store = await checkAppStore(storeApps, mas: tools.mas)
         result.updates.merge(store.updates) { a, _ in a }
         result.storeIDs = store.storeIDs
 
@@ -57,8 +57,23 @@ enum UpdateChecker {
         return decoded.results
     }
 
-    private static func checkAppStore(_ apps: [AppItem]) async -> UpdateCheckResult {
+    private static func checkAppStore(_ apps: [AppItem], mas: String?) async -> UpdateCheckResult {
         var result = UpdateCheckResult()
+        // The public lookup API can list a version before the App Store offers it to this Mac
+        // (staged rollouts), and then `mas update` has nothing to install. For apps mas knows
+        // about, only report what `mas outdated` reports too.
+        var masKnown: Set<Int> = []
+        var masOutdated: [Int: String] = [:]
+        if let mas {
+            let env = ["MAS_NO_AUTO_INDEX": "1"]
+            async let list = Shell.run(mas, ["list"], env: env)
+            async let outdated = Shell.run(mas, ["outdated"], env: env)
+            let (l, o) = await (list, outdated)
+            if l.ok && o.ok {
+                masKnown = adamIDs(in: l.out)
+                masOutdated = outdatedVersions(in: o.out)
+            }
+        }
 
         // Mac apps: look up by bundle identifier
         let macApps = apps.filter { !$0.isWrappediOS && $0.bundleID != nil }
@@ -71,14 +86,35 @@ enum UpdateChecker {
             for app in chunk {
                 guard let bid = app.bundleID, let item = byBundle[bid] else { continue }
                 result.storeIDs[app.id] = item.trackId
-                if let installed = app.shortVersion, Version.isNewer(item.version, than: installed) {
-                    result.updates[app.id] = AvailableUpdate(version: item.version, source: .appStore(trackID: item.trackId), installedVersion: installed)
+                if masKnown.contains(item.trackId) && masOutdated[item.trackId] == nil { continue }
+                let version = masOutdated[item.trackId] ?? item.version
+                if let installed = app.shortVersion, Version.isNewer(version, than: installed) {
+                    result.updates[app.id] = AvailableUpdate(version: version, source: .appStore(trackID: item.trackId), installedVersion: installed)
                 }
             }
         }
 
         // iPhone/iPad apps are skipped on purpose: only the App Store itself can update them,
         // so listing them here would just offer a button that cannot work.
+        return result
+    }
+
+    /// The ADAM IDs at the start of each line of `mas list` / `mas outdated` output.
+    private static func adamIDs(in output: String) -> Set<Int> {
+        Set(output.split(separator: "\n").compactMap { line in
+            line.split(separator: " ", omittingEmptySubsequences: true).first.flatMap { Int($0) }
+        })
+    }
+
+    /// ADAM ID → offered version from `mas outdated` lines like "123  Name  (1.0 -> 1.1)".
+    private static func outdatedVersions(in output: String) -> [Int: String] {
+        var result: [Int: String] = [:]
+        for line in output.split(separator: "\n") {
+            guard let id = line.split(separator: " ").first.flatMap({ Int($0) }),
+                  let arrow = line.range(of: "-> ") else { continue }
+            let version = line[arrow.upperBound...].prefix { $0 != ")" }
+            result[id] = String(version).trimmingCharacters(in: .whitespaces)
+        }
         return result
     }
 

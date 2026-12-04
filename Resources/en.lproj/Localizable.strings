@@ -12,6 +12,7 @@
 "error.masMissing" = "App Store updates need the free “mas” tool. Install it in App Control Center’s Settings.";
 "error.missingSignature" = "The download is not signed by the developer, so it was not installed.";
 "error.noAppInArchive" = "The download does not contain this app.";
+"error.notOfferedYet" = "The App Store isn't offering this version to your Mac yet (updates roll out gradually). Try again later.";
 "error.nothingChanged" = "The update finished but the app version did not change. Make sure you are signed in to the App Store.";
 "error.unsupportedArchive" = "Unsupported update format (.%@).";
 "filter.all" = "All";

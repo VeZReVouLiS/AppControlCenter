@@ -6,6 +6,7 @@ enum UpdateError: LocalizedError {
     case brewMissing
     case commandFailed(String)
     case nothingChanged
+    case notOfferedYet
     case missingSignature
     case badSignature
     case unsupportedArchive(String)
@@ -22,6 +23,7 @@ enum UpdateError: LocalizedError {
         case .brewMissing: return L("error.brewMissing")
         case .commandFailed(let msg): return msg.isEmpty ? L("error.commandFailed") : msg
         case .nothingChanged: return L("error.nothingChanged")
+        case .notOfferedYet: return L("error.notOfferedYet")
         case .missingSignature: return L("error.missingSignature")
         case .badSignature: return L("error.badSignature")
         case .unsupportedArchive(let ext): return L("error.unsupportedArchive", ext)
@@ -95,7 +97,10 @@ enum Updater {
         }
         var errors: [String: Error] = [:]
         for (app, _) in items {
-            do { try verifyChanged(app) } catch { errors[app.id] = error }
+            do { try verifyChanged(app) } catch UpdateError.nothingChanged {
+                // mas succeeded without installing anything: the App Store doesn't offer this version here yet.
+                errors[app.id] = UpdateError.notOfferedYet
+            } catch { errors[app.id] = error }
         }
         return errors
     }
