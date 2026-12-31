@@ -22,6 +22,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             "useDefaultTab": false,
         ])
 
+        // Stay running in the background, so the shortcut and update checks keep working.
+        ProcessInfo.processInfo.disableAutomaticTermination("Runs in the background")
+        ProcessInfo.processInfo.disableSuddenTermination()
+        Log.write("launched \(SelfUpdater.shared.currentVersion)")
+
         buildMenu()
         resetTabIfNeeded()
         makeWindow()
@@ -78,11 +83,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         library.rescanIfStale()
     }
 
-    /// Floating mode: clicking another app (or the desktop) puts the window away.
+    /// Floating mode: clicking another app (or the desktop) puts the window away. The app is hidden
+    /// rather than its window closed, because "quit when the last window closes" utilities would
+    /// otherwise quit it.
     func applicationDidResignActive(_ notification: Notification) {
         if WindowStyle.current == .floating, window.isVisible {
-            window.orderOut(nil)
-            windowWentAway()
+            NSApp.hide(nil)
         }
     }
 
@@ -102,6 +108,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func resetTabIfNeeded() {
         guard !UserDefaults.standard.bool(forKey: "rememberTab"), !library.isUpdatingAnything else { return }
         UserDefaults.standard.set(AppFilter.starting.rawValue, forKey: "filter")
+    }
+
+    /// Logs who asked, to tell a quit sent by another program from the user's own or a crash.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        var source = "from the app itself"
+        if let event = NSAppleEventManager.shared().currentAppleEvent, event.eventID == AEEventID(kAEQuitApplication) {
+            let pid = event.attributeDescriptor(forKeyword: AEKeyword(keySenderPIDAttr))?.int32Value ?? 0
+            let app = NSRunningApplication(processIdentifier: pid)
+            source = "requested by \(app?.bundleIdentifier ?? app?.localizedName ?? "unknown process") (pid \(pid))"
+        }
+        Log.write("quit \(source)")
+        Log.flush()
+        return .terminateNow
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

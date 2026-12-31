@@ -5,6 +5,9 @@ enum Log {
     static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/AppControlCenter.log")
     private static let queue = DispatchQueue(label: "appcontrolcenter.log")
 
+    /// Waits for pending lines to reach the file.
+    static func flush() { queue.sync {} }
+
     static func write(_ message: String) {
         let line = "[\(ISO8601DateFormatter().string(from: Date()))] \(message)\n"
         queue.async {
