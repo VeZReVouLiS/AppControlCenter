@@ -93,6 +93,13 @@ enum AppFilter: String, CaseIterable, Identifiable {
     case all, system, installed, linked, updates
     var id: String { rawValue }
 
+    /// The tab the window opens on when it doesn't reopen on the last one used.
+    static var starting: AppFilter {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "useDefaultTab") else { return .all }
+        return AppFilter(rawValue: defaults.string(forKey: "defaultTab") ?? "") ?? .all
+    }
+
     func title(updateCount: Int) -> String {
         switch self {
         case .all: return L("filter.all")

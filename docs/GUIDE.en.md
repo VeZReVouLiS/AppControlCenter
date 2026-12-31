@@ -58,6 +58,8 @@ xattr -dr com.apple.quarantine "/Applications/App Control Center.app"
 
 ## 3. Using it
 
+![The main window: search, tabs, sorting and the app grid](images/main-en.png)
+
 ### Opening apps
 
 - **Click** an icon to open the app.
@@ -127,8 +129,11 @@ until the next version. You can also check from Settings with **Check for App Up
 
 Open them with the gear at the top right, or **⌘,**.
 
+![The settings, with the window style and default tab options](images/settings-en.png)
+
 - **Window**: *Floating* stays above other windows and closes when you click outside it or press Esc. *Standard* is an ordinary window that closes with ✕. The app keeps running either way, so the Dock icon or ⌥⌘A brings it back.
-- **Reopen on the last tab used**. When off (the default), the window always opens on *All*.
+- **Reopen on the last tab used**. When off (the default), the window always opens on *All*, or on the tab you choose below.
+- **Always open on a tab of my choice**. Turn it on and pick the **Default tab**. It's hidden while *Reopen on the last tab used* is on.
 - **Show/hide with ⌥⌘A from anywhere**
 - **Hide after opening an app**
 - **Open at login**, so it starts with your Mac

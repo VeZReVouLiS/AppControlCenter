@@ -14,6 +14,8 @@ folders/drives and one-click updates.*
 
 ## 🇬🇷 Με μια ματιά
 
+![Το κύριο παράθυρο του App Control Center με τις εφαρμογές του macOS](docs/images/main-el.png)
+
 - **Όλες οι εφαρμογές**: όσα υπάρχουν στις `/Applications`, `/System/Applications` και `~/Applications`,
   μαζί με τους υποφακέλους (π.χ. Βοηθήματα).
 - **Συνδεδεμένοι φάκελοι**: πρόσθεσε φακέλους ή εξωτερικούς δίσκους με εφαρμογές. Εμφανίζονται
@@ -29,6 +31,8 @@ folders/drives and one-click updates.*
 [βήμα του πρώτου ανοίγματος](docs/GUIDE.el.md#2-πρώτο-άνοιγμα).
 
 ## 🇬🇧 At a glance
+
+![The App Control Center main window showing the macOS apps](docs/images/main-en.png)
 
 - **Every app**: everything in `/Applications`, `/System/Applications` and `~/Applications`, subfolders included.
 - **Linked folders**: add folders or external drives with apps. They appear **at the end**, and
@@ -56,6 +60,7 @@ drag the app to Applications, then follow the [first-launch step](docs/GUIDE.en.
 - UI strings live in `Scripts/strings.py`. Run it to regenerate `Resources/*.lproj/Localizable.strings`.
 - Developer aid: `"Build/App Control Center.app/Contents/MacOS/AppControlCenter" --snapshot out.png`
   renders the window offscreen and prints the scan and update report.
+- Developer aid: `ACC_SCAN_ROOTS=/System/Applications` limits the scan to those folders (used for the screenshots).
 - Update log: `~/Library/Logs/AppControlCenter.log`.
 
 ## Απόρρητο · Privacy

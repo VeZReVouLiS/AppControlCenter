@@ -2,7 +2,11 @@ import AppKit
 
 enum AppScanner {
     static var localRoots: [URL] {
-        [
+        // Developer aid: ACC_SCAN_ROOTS=/dir1:/dir2 scans only these (e.g. for clean screenshots).
+        if let custom = ProcessInfo.processInfo.environment["ACC_SCAN_ROOTS"] {
+            return custom.split(separator: ":").map { URL(fileURLWithPath: String($0)) }
+        }
+        return [
             URL(fileURLWithPath: "/Applications"),
             URL(fileURLWithPath: "/System/Applications"),
             FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications"),

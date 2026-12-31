@@ -19,6 +19,8 @@ struct SettingsView: View {
     @AppStorage("iconSize") private var iconSize: Double = 72
     @AppStorage("windowStyle") private var windowStyle = WindowStyle.standard.rawValue
     @AppStorage("rememberTab") private var rememberTab = false
+    @AppStorage("useDefaultTab") private var useDefaultTab = false
+    @AppStorage("defaultTab") private var defaultTab: AppFilter = .all
     @StateObject private var state = SettingsUIState()
 
     var body: some View {
@@ -31,6 +33,14 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.radioGroup)
                     Toggle(L("settings.rememberTab"), isOn: $rememberTab)
+                    if !rememberTab {
+                        Toggle(L("settings.useDefaultTab"), isOn: $useDefaultTab)
+                        if useDefaultTab {
+                            Picker(L("settings.defaultTab"), selection: $defaultTab) {
+                                ForEach(AppFilter.allCases) { Text($0.title(updateCount: 0)).tag($0) }
+                            }
+                        }
+                    }
                     Toggle(L("settings.hotkey"), isOn: $globalHotkey)
                     Toggle(L("settings.hideAfterLaunch"), isOn: $hideAfterLaunch)
                     Toggle(L("settings.launchAtLogin"), isOn: $state.launchAtLogin)

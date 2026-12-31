@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             "iconSize": 72.0,
             "windowStyle": WindowStyle.standard.rawValue,
             "rememberTab": false,
+            "useDefaultTab": false,
         ])
 
         buildMenu()
@@ -89,12 +90,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) { resetTabIfNeeded() }
 
-    /// Unless "remember the last tab" is on, the window next opens on All. Done while it is going
+    /// Unless "remember the last tab" is on, the window next opens on the starting tab. Done while it is going
     /// away, so it never flashes the old tab. Skipped during updates: the password prompt can put
     /// the window away, and you should come back to the progress you were watching.
     private func resetTabIfNeeded() {
         guard !UserDefaults.standard.bool(forKey: "rememberTab"), !library.isUpdatingAnything else { return }
-        UserDefaults.standard.set(AppFilter.all.rawValue, forKey: "filter")
+        UserDefaults.standard.set(AppFilter.starting.rawValue, forKey: "filter")
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

@@ -79,6 +79,7 @@
 "selfUpdate.notes" = "What’s New";
 "selfUpdate.retry" = "Try Again";
 "settings.autoCheck" = "Check for updates automatically";
+"settings.defaultTab" = "Default tab";
 "settings.dockBadge" = "Show update count on the Dock icon";
 "settings.done" = "Done";
 "settings.general" = "General";
@@ -88,7 +89,7 @@
 "settings.launchAtLogin" = "Open at login";
 "settings.linked.footer" = "When off, linked apps are mixed in alphabetically with the rest. Drives that are not connected are remembered and reappear when plugged in.";
 "settings.linkedAtEnd" = "Show linked folders after the Applications folder";
-"settings.rememberTab" = "Reopen on the last tab used (otherwise on All)";
+"settings.rememberTab" = "Reopen on the last tab used";
 "settings.title" = "Settings";
 "settings.tools.brew" = "Updates apps installed with Homebrew.";
 "settings.tools.installMas" = "Install mas with Homebrew";
@@ -97,6 +98,7 @@
 "settings.tools.notInstalled" = "not installed";
 "settings.updates" = "Updates";
 "settings.updates.footer" = "Apps from developer websites (Sparkle) are updated directly: App Control Center checks the developer’s signature before replacing anything.";
+"settings.useDefaultTab" = "Always open on a tab of my choice (otherwise on All)";
 "settings.window" = "Window";
 "settings.window.floating" = "Floating — closes when you click outside it or press Esc";
 "settings.window.standard" = "Standard — closes with the ✕ button";
