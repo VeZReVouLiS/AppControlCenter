@@ -7,7 +7,8 @@ extension Notification.Name {
 }
 
 final class ContentUIState: ObservableObject {
-    @Published var search = ""
+    @Published var search = "" { didSet { query = SearchQuery(search) } }
+    private(set) var query = SearchQuery("")
     @Published var showSettings = false
     @Published var hoveredID: String?
 }
@@ -266,12 +267,18 @@ struct ContentView: View {
     // MARK: Data
 
     private func matches(_ app: AppItem) -> Bool {
-        guard !ui.search.isEmpty else { return true }
-        return app.name.localizedStandardContains(ui.search)
-            || (app.bundleID?.localizedStandardContains(ui.search) ?? false)
+        ui.query.match(name: app.name, bundleID: app.bundleID) != nil
     }
 
+    /// In the chosen order, with apps that match the search as typed first.
     private func sorted(_ apps: [AppItem]) -> [AppItem] {
+        guard !ui.query.isEmpty else { return inSortOrder(apps) }
+        let asTyped = apps.filter { ui.query.match(name: $0.name, bundleID: $0.bundleID) == .asTyped }
+        let ids = Set(asTyped.map(\.id))
+        return inSortOrder(asTyped) + inSortOrder(apps.filter { !ids.contains($0.id) })
+    }
+
+    private func inSortOrder(_ apps: [AppItem]) -> [AppItem] {
         switch sort {
         case .nameAscending:
             return apps.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }

@@ -64,6 +64,7 @@ xattr -dr com.apple.quarantine "/Applications/App Control Center.app"
 
 - **Click** an icon to open the app.
 - Type in the **Search** field to filter. **Return** opens the first result.
+  It works with an English or Greek keyboard: "ασ" finds the same apps as "as".
 - **⌥⌘A** (Option + Command + A) shows or hides the window from any app.
 - **Right-click** an app for: Open, Update, Show in Finder, Show in App Store, Copy Path.
 - Hover over an app to see its version, where it came from and where it is.
