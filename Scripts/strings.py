@@ -73,6 +73,7 @@ S = {
 "tooltip.version": ("Version %@", "Έκδοση %@"),
 "settings.title": ("Settings", "Ρυθμίσεις"),
 "settings.general": ("General", "Γενικά"),
+"settings.rememberTab": ("Reopen on the last tab used (otherwise on All)", "Άνοιγμα στην τελευταία καρτέλα (αλλιώς στην καρτέλα «Όλες»)"),
 "settings.window": ("Window", "Παράθυρο"),
 "settings.window.floating": ("Floating — closes when you click outside it or press Esc", "Αιωρούμενο — κλείνει όταν πατάς κάπου έξω ή Esc"),
 "settings.window.standard": ("Standard — closes with the ✕ button", "Σταθερό — κλείνει με το κουμπί ✕"),

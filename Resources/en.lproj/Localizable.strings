@@ -88,6 +88,7 @@
 "settings.launchAtLogin" = "Open at login";
 "settings.linked.footer" = "When off, linked apps are mixed in alphabetically with the rest. Drives that are not connected are remembered and reappear when plugged in.";
 "settings.linkedAtEnd" = "Show linked folders after the Applications folder";
+"settings.rememberTab" = "Reopen on the last tab used (otherwise on All)";
 "settings.title" = "Settings";
 "settings.tools.brew" = "Updates apps installed with Homebrew.";
 "settings.tools.installMas" = "Install mas with Homebrew";

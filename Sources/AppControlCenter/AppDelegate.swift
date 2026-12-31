@@ -18,9 +18,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             "dockBadge": true,
             "iconSize": 72.0,
             "windowStyle": WindowStyle.standard.rawValue,
+            "rememberTab": false,
         ])
 
         buildMenu()
+        resetTabIfNeeded()
         makeWindow()
         library.rescan()
         applyHotkey()
@@ -79,7 +81,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidResignActive(_ notification: Notification) {
         if WindowStyle.current == .floating, window.isVisible {
             window.orderOut(nil)
+            resetTabIfNeeded()
         }
+    }
+
+    func applicationDidHide(_ notification: Notification) { resetTabIfNeeded() }
+
+    func windowWillClose(_ notification: Notification) { resetTabIfNeeded() }
+
+    /// Unless "remember the last tab" is on, the window next opens on All. Done while it is going
+    /// away, so it never flashes the old tab. Skipped during updates: the password prompt can put
+    /// the window away, and you should come back to the progress you were watching.
+    private func resetTabIfNeeded() {
+        guard !UserDefaults.standard.bool(forKey: "rememberTab"), !library.isUpdatingAnything else { return }
+        UserDefaults.standard.set(AppFilter.all.rawValue, forKey: "filter")
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

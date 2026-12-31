@@ -166,6 +166,10 @@ final class AppLibrary: ObservableObject {
         }
     }
 
+    var isUpdatingAnything: Bool {
+        isUpdatingAll || updateStates.values.contains { if case .running = $0 { return true } else { return false } }
+    }
+
     func isUpdating(_ app: AppItem) -> Bool {
         if case .running = updateStates[app.id] { return true }
         return false

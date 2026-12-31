@@ -18,6 +18,7 @@ struct SettingsView: View {
     @AppStorage("dockBadge") private var dockBadge = true
     @AppStorage("iconSize") private var iconSize: Double = 72
     @AppStorage("windowStyle") private var windowStyle = WindowStyle.standard.rawValue
+    @AppStorage("rememberTab") private var rememberTab = false
     @StateObject private var state = SettingsUIState()
 
     var body: some View {
@@ -29,6 +30,7 @@ struct SettingsView: View {
                         Text(L("settings.window.standard")).tag(WindowStyle.standard.rawValue)
                     }
                     .pickerStyle(.radioGroup)
+                    Toggle(L("settings.rememberTab"), isOn: $rememberTab)
                     Toggle(L("settings.hotkey"), isOn: $globalHotkey)
                     Toggle(L("settings.hideAfterLaunch"), isOn: $hideAfterLaunch)
                     Toggle(L("settings.launchAtLogin"), isOn: $state.launchAtLogin)
