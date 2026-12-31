@@ -2,6 +2,7 @@ import SwiftUI
 
 extension Notification.Name {
     static let focusSearch = Notification.Name("ACCFocusSearch")
+    static let clearSearch = Notification.Name("ACCClearSearch")
     static let openSettings = Notification.Name("ACCOpenSettings")
 }
 
@@ -48,6 +49,9 @@ struct ContentView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .focusSearch)) { _ in
             DispatchQueue.main.async { searchFocused = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .clearSearch)) { _ in
+            ui.search = ""
         }
         .onReceive(NotificationCenter.default.publisher(for: .openSettings)) { _ in
             ui.showSettings = true

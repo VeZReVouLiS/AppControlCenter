@@ -82,13 +82,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidResignActive(_ notification: Notification) {
         if WindowStyle.current == .floating, window.isVisible {
             window.orderOut(nil)
-            resetTabIfNeeded()
+            windowWentAway()
         }
     }
 
-    func applicationDidHide(_ notification: Notification) { resetTabIfNeeded() }
+    func applicationDidHide(_ notification: Notification) { windowWentAway() }
 
-    func windowWillClose(_ notification: Notification) { resetTabIfNeeded() }
+    func windowWillClose(_ notification: Notification) { windowWentAway() }
+
+    /// The next time the window opens it starts fresh: no leftover search, and the right tab.
+    private func windowWentAway() {
+        NotificationCenter.default.post(name: .clearSearch, object: nil)
+        resetTabIfNeeded()
+    }
 
     /// Unless "remember the last tab" is on, the window next opens on the starting tab. Done while it is going
     /// away, so it never flashes the old tab. Skipped during updates: the password prompt can put
